@@ -1,0 +1,52 @@
+<div class="card">
+  <div class="card-header">
+    <h2>Songs &mdash; <%= Helpers.h(artist["name"]) %></h2>
+    <div class="btn-group">
+      <a href="/artists" class="btn btn-outline btn-sm">&laquo; Back to Artists</a>
+      <% if current_user["role"] == "artist" %>
+        <a href="/artists/<%= artist["id"] %>/songs/new" class="btn btn-primary btn-sm">+ New Song</a>
+      <% end %>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Album</th>
+        <th>Genre</th>
+        <th>Created</th>
+        <% if current_user["role"] == "artist" %>
+          <th>Actions</th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% songs.each do |s| %>
+        <tr>
+          <td><%= Helpers.h(s["title"]) %></td>
+          <td><%= Helpers.h(s["album_name"] || "-") %></td>
+          <td><%= s["genre"] || "-" %></td>
+          <td><%= s["created_at"]&.split(" ")&.first || "-" %></td>
+          <% if current_user["role"] == "artist" %>
+            <td>
+              <div class="btn-group">
+                <a href="/artists/<%= artist["id"] %>/songs/<%= s["id"] %>/edit" class="btn btn-outline btn-sm">Edit</a>
+                <form method="POST" action="/artists/<%= artist["id"] %>/songs/<%= s["id"] %>/delete" class="inline-form"
+                      onsubmit="return confirm('Delete this song?')">
+                  <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+      <% if songs.ntuples == 0 %>
+        <tr><td colspan="<%= current_user["role"] == "artist" ? 5 : 4 %>" class="text-center text-muted">No songs found for this artist.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= Helpers.pagination_html(page, total_pages, "/artists/#{artist["id"]}/songs") %>
+</div>

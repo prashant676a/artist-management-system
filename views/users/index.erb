@@ -1,0 +1,47 @@
+<div class="card">
+  <div class="card-header">
+    <h2>Users</h2>
+    <a href="/users/new" class="btn btn-primary">+ New User</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>DOB</th>
+        <th>Gender</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.each do |u| %>
+        <tr>
+          <td><%= Helpers.h(u["first_name"]) %> <%= Helpers.h(u["last_name"]) %></td>
+          <td><%= Helpers.h(u["email"]) %></td>
+          <td><%= Helpers.h(u["phone"] || "-") %></td>
+          <td><%= u["dob"] || "-" %></td>
+          <td><%= u["gender"] || "-" %></td>
+          <td><%= u["role"] %></td>
+          <td>
+            <div class="btn-group">
+              <a href="/users/<%= u["id"] %>/edit" class="btn btn-outline btn-sm">Edit</a>
+              <form method="POST" action="/users/<%= u["id"] %>/delete" class="inline-form"
+                    onsubmit="return confirm('Delete this user?')">
+                <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+      <% if users.ntuples == 0 %>
+        <tr><td colspan="7" class="text-center text-muted">No users found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= Helpers.pagination_html(page, total_pages, "/users") %>
+</div>

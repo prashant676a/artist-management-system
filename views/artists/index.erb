@@ -1,0 +1,75 @@
+<div class="card">
+  <div class="card-header">
+    <h2>Artists</h2>
+    <% if current_user["role"] == "artist_manager" %>
+      <div class="btn-group">
+        <a href="/artists/export_csv" class="btn btn-outline btn-sm">Export CSV</a>
+        <button onclick="document.getElementById('import-modal').style.display='block'" class="btn btn-outline btn-sm">Import CSV</button>
+        <a href="/artists/new" class="btn btn-primary btn-sm">+ New Artist</a>
+      </div>
+    <% end %>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>DOB</th>
+        <th>Gender</th>
+        <th>Address</th>
+        <th>1st Release</th>
+        <th>Albums</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% artists.each do |a| %>
+        <tr>
+          <td><%= Helpers.h(a["name"]) %></td>
+          <td><%= a["dob"] || "-" %></td>
+          <td><%= a["gender"] || "-" %></td>
+          <td><%= Helpers.h(a["address"] || "-") %></td>
+          <td><%= a["first_release_year"] || "-" %></td>
+          <td><%= a["no_of_albums_released"] || "0" %></td>
+          <td>
+            <div class="btn-group">
+              <a href="/artists/<%= a["id"] %>/songs" class="btn btn-outline btn-sm">Songs</a>
+              <% if current_user["role"] == "artist_manager" %>
+                <a href="/artists/<%= a["id"] %>/edit" class="btn btn-outline btn-sm">Edit</a>
+                <form method="POST" action="/artists/<%= a["id"] %>/delete" class="inline-form"
+                      onsubmit="return confirm('Delete this artist and all their songs?')">
+                  <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+      <% if artists.ntuples == 0 %>
+        <tr><td colspan="7" class="text-center text-muted">No artists found.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= Helpers.pagination_html(page, total_pages, "/artists") %>
+</div>
+
+<% if current_user["role"] == "artist_manager" %>
+<div id="import-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.4); z-index:100;">
+  <div style="background:#fff; max-width:450px; margin:15vh auto; padding:1.5rem; border-radius:8px;">
+    <h3 class="mb-2">Import Artists from CSV</h3>
+    <p class="text-muted mb-2" style="font-size:.85rem;">CSV must have headers: name, dob, gender, address, first_release_year, no_of_albums_released</p>
+    <form method="POST" action="/artists/import_csv" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+      <div class="form-group">
+        <input type="file" name="csv_file" accept=".csv" required>
+      </div>
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary">Import</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('import-modal').style.display='none'">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+<% end %>

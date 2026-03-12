@@ -1,0 +1,87 @@
+<div class="card">
+  <h2 class="mb-2"><%= user && (user["id"] || user[:id]) ? "Edit User" : "New User" %></h2>
+
+  <% if errors && !errors.empty? %>
+    <div class="flash flash-error">
+      <% errors.each do |e| %><p><%= e %></p><% end %>
+    </div>
+  <% end %>
+
+  <% editing = user && (user["id"] || user[:id]) %>
+  <% action = editing ? "/users/#{user["id"] || user[:id]}/update" : "/users" %>
+
+  <form method="POST" action="<%= action %>">
+    <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="first_name">First Name *</label>
+        <input type="text" id="first_name" name="first_name" required
+               value="<%= Helpers.h(user ? (user["first_name"] || user[:first_name] || '') : '') %>">
+      </div>
+      <div class="form-group">
+        <label for="last_name">Last Name *</label>
+        <input type="text" id="last_name" name="last_name" required
+               value="<%= Helpers.h(user ? (user["last_name"] || user[:last_name] || '') : '') %>">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required
+             value="<%= Helpers.h(user ? (user["email"] || user[:email] || '') : '') %>">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="password">Password <%= editing ? "(leave blank to keep)" : "*" %></label>
+        <input type="password" id="password" name="password" <%= editing ? '' : 'required minlength="6"' %>>
+      </div>
+      <div class="form-group">
+        <label for="role">Role *</label>
+        <% current_role = user ? (user["role"] || '') : '' %>
+        <select id="role" name="role" required>
+          <option value="super_admin" <%= current_role == 'super_admin' ? 'selected' : '' %>>Super Admin</option>
+          <option value="artist_manager" <%= current_role == 'artist_manager' ? 'selected' : '' %>>Artist Manager</option>
+          <option value="artist" <%= current_role == 'artist' ? 'selected' : '' %>>Artist</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone"
+               value="<%= Helpers.h(user ? (user["phone"] || '') : '') %>">
+      </div>
+      <div class="form-group">
+        <label for="dob">Date of Birth</label>
+        <input type="date" id="dob" name="dob"
+               value="<%= user ? (user["dob"] || '') : '' %>">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="gender">Gender</label>
+        <% g = user ? (user["gender"] || '') : '' %>
+        <select id="gender" name="gender">
+          <option value="">Select...</option>
+          <option value="m" <%= g == 'm' ? 'selected' : '' %>>Male</option>
+          <option value="f" <%= g == 'f' ? 'selected' : '' %>>Female</option>
+          <option value="o" <%= g == 'o' ? 'selected' : '' %>>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address"
+               value="<%= Helpers.h(user ? (user["address"] || '') : '') %>">
+      </div>
+    </div>
+
+    <div class="btn-group mt-2">
+      <button type="submit" class="btn btn-primary"><%= editing ? "Update User" : "Create User" %></button>
+      <a href="/users" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>

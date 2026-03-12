@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artist Management System</title>
+  <link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/dashboard" class="brand">Artist Management</a>
+      <div class="nav-links">
+        <% if current_user %>
+          <span class="user-info"><%= Helpers.h(current_user["first_name"]) %> (<%= current_user["role"] %>)</span>
+          <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+        <% else %>
+          <a href="/login">Login</a>
+          <a href="/register">Register</a>
+        <% end %>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <% if current_user %>
+      <div class="tabs">
+        <% if current_user["role"] == "super_admin" %>
+          <a href="/users" class="<%= request.path.start_with?('/users') ? 'active' : '' %>">Users</a>
+        <% end %>
+        <% if %w[super_admin artist_manager].include?(current_user["role"]) %>
+          <a href="/artists" class="<%= request.path.start_with?('/artists') ? 'active' : '' %>">Artists</a>
+        <% end %>
+        <% if current_user["role"] == "artist" %>
+          <a href="/artists" class="<%= request.path.start_with?('/artists') ? 'active' : '' %>">Artists / Songs</a>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if flash %>
+      <div class="flash flash-<%= flash[:type] %>">
+        <%= flash[:message] %>
+      </div>
+    <% end %>
+
+    <%= content %>
+  </div>
+</body>
+</html>

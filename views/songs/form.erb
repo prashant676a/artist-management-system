@@ -1,0 +1,47 @@
+<div class="card">
+  <h2 class="mb-2"><%= song && (song["id"] || song[:id]) ? "Edit Song" : "New Song" %> &mdash; <%= Helpers.h(artist["name"]) %></h2>
+
+  <% if errors && !errors.empty? %>
+    <div class="flash flash-error">
+      <% errors.each do |e| %><p><%= e %></p><% end %>
+    </div>
+  <% end %>
+
+  <% editing = song && (song["id"] || song[:id]) %>
+  <% action = editing ? "/artists/#{artist["id"]}/songs/#{song["id"] || song[:id]}/update" : "/artists/#{artist["id"]}/songs" %>
+
+  <form method="POST" action="<%= action %>">
+    <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+
+    <div class="form-group">
+      <label for="title">Title *</label>
+      <input type="text" id="title" name="title" required
+             value="<%= Helpers.h(song ? (song["title"] || '') : '') %>">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="album_name">Album Name</label>
+        <input type="text" id="album_name" name="album_name"
+               value="<%= Helpers.h(song ? (song["album_name"] || '') : '') %>">
+      </div>
+      <div class="form-group">
+        <label for="genre">Genre</label>
+        <% current_genre = song ? (song["genre"] || '') : '' %>
+        <select id="genre" name="genre">
+          <option value="">Select...</option>
+          <option value="rnb" <%= current_genre == 'rnb' ? 'selected' : '' %>>RnB</option>
+          <option value="country" <%= current_genre == 'country' ? 'selected' : '' %>>Country</option>
+          <option value="classic" <%= current_genre == 'classic' ? 'selected' : '' %>>Classic</option>
+          <option value="rock" <%= current_genre == 'rock' ? 'selected' : '' %>>Rock</option>
+          <option value="jazz" <%= current_genre == 'jazz' ? 'selected' : '' %>>Jazz</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-group mt-2">
+      <button type="submit" class="btn btn-primary"><%= editing ? "Update Song" : "Create Song" %></button>
+      <a href="/artists/<%= artist["id"] %>/songs" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
