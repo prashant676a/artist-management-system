@@ -7,6 +7,7 @@ class SongsController < BaseController
   def index
     artist = load_artist
     return unless artist
+    return unless authorize_artist_access!(artist)
 
     page = (query_params["page"] || 1).to_i
     page = 1 if page < 1
@@ -30,6 +31,7 @@ class SongsController < BaseController
   def new
     artist = load_artist
     return unless artist
+    return unless authorize_artist_owner!(artist)
     render "songs/form", song: nil, artist: artist, errors: []
   end
 
@@ -37,6 +39,7 @@ class SongsController < BaseController
     require_csrf!
     artist = load_artist
     return unless artist
+    return unless authorize_artist_owner!(artist)
 
     p = body_params
     errors = validate_song(p)
@@ -57,6 +60,7 @@ class SongsController < BaseController
   def edit
     artist = load_artist
     return unless artist
+    return unless authorize_artist_owner!(artist)
 
     song = Database.query_one(
       "SELECT * FROM music WHERE id = $1 AND artist_id = $2", [params["sid"], params["id"]]
@@ -73,6 +77,7 @@ class SongsController < BaseController
     require_csrf!
     artist = load_artist
     return unless artist
+    return unless authorize_artist_owner!(artist)
 
     p = body_params
     errors = validate_song(p)
@@ -94,6 +99,10 @@ class SongsController < BaseController
 
   def delete
     require_csrf!
+    artist = load_artist
+    return unless artist
+    return unless authorize_artist_owner!(artist)
+
     Database.query("DELETE FROM music WHERE id = $1 AND artist_id = $2", [params["sid"], params["id"]])
     redirect "/artists/#{params["id"]}/songs", {type: "success", message: "Song deleted."}
   end
@@ -107,6 +116,29 @@ class SongsController < BaseController
       return nil
     end
     artist
+  end
+
+  # Artist-role users can only VIEW songs for their own linked artist.
+  # super_admin and artist_manager can view any artist's songs.
+  def authorize_artist_access!(artist)
+    return true unless current_user["role"] == "artist"
+
+    if current_user["artist_id"].nil? || current_user["artist_id"].to_s != artist["id"].to_s
+      redirect "/dashboard", {type: "error", message: "You can only access songs for your linked artist."}
+      return false
+    end
+    true
+  end
+
+  # Artist-role users can only CREATE/EDIT/DELETE songs for their own linked artist.
+  def authorize_artist_owner!(artist)
+    return true unless current_user["role"] == "artist"
+
+    if current_user["artist_id"].nil? || current_user["artist_id"].to_s != artist["id"].to_s
+      redirect "/dashboard", {type: "error", message: "You can only manage songs for your linked artist."}
+      return false
+    end
+    true
   end
 
   def nullable(val)

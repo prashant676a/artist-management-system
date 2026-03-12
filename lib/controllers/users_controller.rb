@@ -15,8 +15,10 @@ class UsersController < BaseController
     total_pages = 1 if total_pages < 1
 
     users = Database.query(
-      "SELECT id, first_name, last_name, email, phone, dob, gender, address, role, created_at
-       FROM users ORDER BY created_at DESC LIMIT $1 OFFSET $2",
+      "SELECT u.id, u.first_name, u.last_name, u.email, u.phone, u.dob, u.gender,
+              u.address, u.role, u.artist_id, a.name AS artist_name, u.created_at
+       FROM users u LEFT JOIN artists a ON u.artist_id = a.id
+       ORDER BY u.created_at DESC LIMIT $1 OFFSET $2",
       [PER_PAGE, offset]
     )
 
@@ -24,7 +26,7 @@ class UsersController < BaseController
   end
 
   def new
-    render "users/form", user: nil, errors: []
+    render "users/form", user: nil, errors: [], all_artists: fetch_artists
   end
 
   def create
@@ -33,25 +35,26 @@ class UsersController < BaseController
     errors = validate_user(p)
 
     unless errors.empty?
-      render "users/form", user: p, errors: errors
+      render "users/form", user: p, errors: errors, all_artists: fetch_artists
       return
     end
 
     hashed = BCrypt::Password.create(p["password"])
+    artist_id = p["role"] == "artist" ? nullable(p["artist_id"]) : nil
 
     begin
       Database.query(
-        "INSERT INTO users (first_name, last_name, email, password, phone, dob, gender, address, role)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        "INSERT INTO users (first_name, last_name, email, password, phone, dob, gender, address, role, artist_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
           p["first_name"].strip, p["last_name"].strip, p["email"].strip.downcase,
           hashed,
           nullable(p["phone"]), nullable(p["dob"]), nullable(p["gender"]),
-          nullable(p["address"]), p["role"]
+          nullable(p["address"]), p["role"], artist_id
         ]
       )
     rescue PG::UniqueViolation
-      render "users/form", user: p, errors: ["Email already exists."]
+      render "users/form", user: p, errors: ["Email already exists."], all_artists: fetch_artists
       return
     end
 
@@ -64,7 +67,7 @@ class UsersController < BaseController
       redirect "/users", {type: "error", message: "User not found."}
       return
     end
-    render "users/form", user: user, errors: []
+    render "users/form", user: user, errors: [], all_artists: fetch_artists
   end
 
   def update
@@ -74,38 +77,40 @@ class UsersController < BaseController
 
     unless errors.empty?
       p["id"] = params["id"]
-      render "users/form", user: p, errors: errors
+      render "users/form", user: p, errors: errors, all_artists: fetch_artists
       return
     end
+
+    artist_id = p["role"] == "artist" ? nullable(p["artist_id"]) : nil
 
     fields = [
       "first_name = $1", "last_name = $2", "email = $3",
       "phone = $4", "dob = $5", "gender = $6", "address = $7",
-      "role = $8", "updated_at = CURRENT_TIMESTAMP"
+      "role = $8", "artist_id = $9", "updated_at = CURRENT_TIMESTAMP"
     ]
     values = [
       p["first_name"].strip, p["last_name"].strip, p["email"].strip.downcase,
       nullable(p["phone"]), nullable(p["dob"]), nullable(p["gender"]),
-      nullable(p["address"]), p["role"]
+      nullable(p["address"]), p["role"], artist_id
     ]
 
     if p["password"] && !p["password"].empty?
-      fields << "password = $9"
+      fields << "password = $10"
       values << BCrypt::Password.create(p["password"])
       values << params["id"]
       set_clause = fields.join(", ")
-      sql = "UPDATE users SET #{set_clause} WHERE id = $10"
+      sql = "UPDATE users SET #{set_clause} WHERE id = $11"
     else
       values << params["id"]
       set_clause = fields.join(", ")
-      sql = "UPDATE users SET #{set_clause} WHERE id = $9"
+      sql = "UPDATE users SET #{set_clause} WHERE id = $10"
     end
 
     begin
       Database.query(sql, values)
     rescue PG::UniqueViolation
       p["id"] = params["id"]
-      render "users/form", user: p, errors: ["Email already exists."]
+      render "users/form", user: p, errors: ["Email already exists."], all_artists: fetch_artists
       return
     end
 
@@ -119,6 +124,10 @@ class UsersController < BaseController
   end
 
   private
+
+  def fetch_artists
+    Database.query("SELECT id, name FROM artists ORDER BY name")
+  end
 
   def nullable(val)
     val.to_s.strip.empty? ? nil : val.strip
