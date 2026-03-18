@@ -40,24 +40,12 @@
       <div class="form-group">
         <label for="role">Role *</label>
         <% current_role = user ? (user["role"] || '') : '' %>
-        <select id="role" name="role" required onchange="document.getElementById('artist-field').style.display = this.value === 'artist' ? 'block' : 'none'">
+        <select id="role" name="role" required>
           <option value="super_admin" <%= current_role == 'super_admin' ? 'selected' : '' %>>Super Admin</option>
           <option value="artist_manager" <%= current_role == 'artist_manager' ? 'selected' : '' %>>Artist Manager</option>
           <option value="artist" <%= current_role == 'artist' ? 'selected' : '' %>>Artist</option>
         </select>
       </div>
-    </div>
-
-    <div id="artist-field" class="form-group" style="<%= current_role == 'artist' ? '' : 'display:none' %>">
-      <label for="artist_id">Linked Artist</label>
-      <% current_artist_id = user ? (user["artist_id"] || '').to_s : '' %>
-      <select id="artist_id" name="artist_id">
-        <option value="">-- Select Artist --</option>
-        <% (defined?(all_artists) && all_artists ? all_artists : []).each do |a| %>
-          <option value="<%= a["id"] %>" <%= current_artist_id == a["id"].to_s ? 'selected' : '' %>><%= Helpers.h(a["name"]) %></option>
-        <% end %>
-      </select>
-      <p class="text-muted" style="font-size:.8rem;margin-top:.25rem">Artist-role users can only manage songs for their linked artist.</p>
     </div>
 
     <div class="form-row">

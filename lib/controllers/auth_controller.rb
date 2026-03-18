@@ -95,11 +95,7 @@ class AuthController < BaseController
     when "artist_manager"
       redirect "/artists"
     when "artist"
-      if current_user["artist_id"]
-        redirect "/artists/#{current_user["artist_id"]}/songs"
-      else
-        redirect "/login", {type: "error", message: "Your account is not linked to an artist. Please contact an admin."}
-      end
+      redirect "/artists"
     else
       redirect "/login"
     end

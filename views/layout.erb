@@ -31,8 +31,8 @@
         <% if %w[super_admin artist_manager].include?(current_user["role"]) %>
           <a href="/artists" class="<%= request.path.start_with?('/artists') ? 'active' : '' %>">Artists</a>
         <% end %>
-        <% if current_user["role"] == "artist" && current_user["artist_id"] %>
-          <a href="/artists/<%= current_user["artist_id"] %>/songs" class="<%= request.path.include?('/songs') ? 'active' : '' %>">My Songs</a>
+        <% if current_user["role"] == "artist" %>
+          <a href="/artists" class="<%= request.path.start_with?('/artists') ? 'active' : '' %>">Artists / Songs</a>
         <% end %>
       </div>
     <% end %>

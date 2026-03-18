@@ -2,10 +2,9 @@
   <div class="card-header">
     <h2>Songs &mdash; <%= Helpers.h(artist["name"]) %></h2>
     <div class="btn-group">
+      <a href="/artists" class="btn btn-outline btn-sm">&laquo; Back to Artists</a>
       <% if current_user["role"] == "artist" %>
         <a href="/artists/<%= artist["id"] %>/songs/new" class="btn btn-primary btn-sm">+ New Song</a>
-      <% else %>
-        <a href="/artists" class="btn btn-outline btn-sm">&laquo; Back to Artists</a>
       <% end %>
     </div>
   </div>

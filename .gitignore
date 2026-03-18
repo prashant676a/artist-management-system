@@ -1,10 +1,5 @@
 Gemfile.lock
 .bundle/
 vendor/bundle/
-node_modules/
 *.log
 .env
-sanity-test-screenshots/
-sanity-test.js
-package.json
-package-lock.json

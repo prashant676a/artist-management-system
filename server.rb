@@ -32,7 +32,7 @@ ROUTER.post "/users/:id/update", UsersController, :update, roles: %w[super_admin
 ROUTER.post "/users/:id/delete", UsersController, :delete, roles: %w[super_admin]
 
 # Artists
-ROUTER.get  "/artists",              ArtistsController, :index,      roles: %w[super_admin artist_manager]
+ROUTER.get  "/artists",              ArtistsController, :index,      roles: %w[super_admin artist_manager artist]
 ROUTER.get  "/artists/new",          ArtistsController, :new,        roles: %w[artist_manager]
 ROUTER.get  "/artists/export_csv",   ArtistsController, :export_csv, roles: %w[artist_manager]
 ROUTER.post "/artists/import_csv",   ArtistsController, :import_csv, roles: %w[artist_manager]

@@ -13,7 +13,6 @@
         <th>DOB</th>
         <th>Gender</th>
         <th>Role</th>
-        <th>Linked Artist</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -26,7 +25,6 @@
           <td><%= u["dob"] || "-" %></td>
           <td><%= u["gender"] || "-" %></td>
           <td><%= u["role"] %></td>
-          <td><%= u["artist_name"] ? Helpers.h(u["artist_name"]) : "-" %></td>
           <td>
             <div class="btn-group">
               <a href="/users/<%= u["id"] %>/edit" class="btn btn-outline btn-sm">Edit</a>
@@ -40,7 +38,7 @@
         </tr>
       <% end %>
       <% if users.ntuples == 0 %>
-        <tr><td colspan="8" class="text-center text-muted">No users found.</td></tr>
+        <tr><td colspan="7" class="text-center text-muted">No users found.</td></tr>
       <% end %>
     </tbody>
   </table>

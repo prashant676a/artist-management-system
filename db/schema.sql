@@ -10,18 +10,6 @@ DO $$ BEGIN
   END IF;
 END $$;
 
-CREATE TABLE IF NOT EXISTS artists (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(255) NOT NULL,
-  dob DATE,
-  gender gender_type,
-  address VARCHAR(255),
-  first_release_year INT,
-  no_of_albums_released INT DEFAULT 0,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   first_name VARCHAR(255) NOT NULL,
@@ -33,7 +21,18 @@ CREATE TABLE IF NOT EXISTS users (
   gender gender_type,
   address VARCHAR(255),
   role user_role NOT NULL DEFAULT 'artist',
-  artist_id INT REFERENCES artists(id) ON DELETE SET NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS artists (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  dob DATE,
+  gender gender_type,
+  address VARCHAR(255),
+  first_release_year INT,
+  no_of_albums_released INT DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
