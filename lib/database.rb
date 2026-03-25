@@ -9,7 +9,7 @@ module Database
   def self.connection
     @conn ||= PG.connect(
       dbname: ENV.fetch("DB_NAME", "artist_management"),
-      host: ENV.fetch("DB_HOST", "/var/run/postgresql"),
+      host: ENV.fetch("DB_HOST", "localhost"),
       port: ENV.fetch("DB_PORT", "5432"),
       user: ENV.fetch("DB_USER", ENV["USER"]),
       password: ENV.fetch("DB_PASSWORD", "")
