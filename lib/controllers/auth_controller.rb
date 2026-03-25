@@ -56,6 +56,7 @@ class AuthController < BaseController
   end
 
   # Handles GET /register
+  def register_form
     redirect("/dashboard") and return if current_user
     render "auth/register"
   end
