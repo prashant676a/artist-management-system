@@ -14,9 +14,14 @@ class ArtistsController < BaseController
     total_pages = (total.to_f / PER_PAGE).ceil
     total_pages = 1 if total_pages < 1
 
+    # Fetch the data for the current page
+    # We dynamically calculate the number of albums by combining the manually entered count
+    # with the actual distinct album names in the music table.
     artists = Database.query(
-      "SELECT id, name, dob, gender, address, first_release_year, no_of_albums_released, created_at
-       FROM artists ORDER BY created_at DESC LIMIT $1 OFFSET $2",
+      "SELECT a.id, a.name, a.dob, a.gender, a.address, a.first_release_year,
+              GREATEST(COALESCE(a.no_of_albums_released, 0), (SELECT COUNT(DISTINCT NULLIF(TRIM(album_name), '')) FROM music WHERE artist_id = a.id))::int AS no_of_albums_released,
+              a.created_at
+       FROM artists a ORDER BY a.created_at DESC LIMIT $1 OFFSET $2",
       [PER_PAGE, offset]
     )
 
@@ -93,8 +98,9 @@ class ArtistsController < BaseController
 
   def export_csv
     artists = Database.query(
-      "SELECT name, dob, gender, address, first_release_year, no_of_albums_released
-       FROM artists ORDER BY name"
+      "SELECT a.name, a.dob, a.gender, a.address, a.first_release_year,
+              GREATEST(COALESCE(a.no_of_albums_released, 0), (SELECT COUNT(DISTINCT NULLIF(TRIM(album_name), '')) FROM music WHERE artist_id = a.id))::int AS no_of_albums_released
+       FROM artists a ORDER BY a.name"
     )
 
     csv_data = CSV.generate do |csv|
