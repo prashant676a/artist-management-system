@@ -1,15 +1,21 @@
 require "securerandom"
 require "cgi"
 
+# General utility functions available application-wide
 module Helpers
+  # Short for "HTML Escape".
+  # Important security feature: Use `h(variable)` instead of `variable` in ERB files
+  # whenever printing user-supplied text to prevent malicious scripts from running.
   def self.h(text)
     CGI.escapeHTML(text.to_s)
   end
 
+  # Generates a random cryptographic token used to verify forms came from our website.
   def self.generate_csrf_token
     SecureRandom.hex(32)
   end
 
+  # Provides the visual HTML representation for pages numbers: [< Prev]  [1] [2] [3]  [Next >]
   def self.pagination_html(current_page, total_pages, base_url)
     return "" if total_pages <= 1
 

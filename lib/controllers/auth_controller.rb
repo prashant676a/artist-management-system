@@ -2,7 +2,9 @@ require "bcrypt"
 require_relative "base_controller"
 require_relative "../database"
 
+# Handles user registration, login, logout, and initial dashboard redirection
 class AuthController < BaseController
+  # Handles GET /
   def root
     if current_user
       redirect "/dashboard"
@@ -11,52 +13,67 @@ class AuthController < BaseController
     end
   end
 
+  # Handles GET /login
   def login_form
+    # If the user is already logged in, redirect them away from the login page
     redirect("/dashboard") and return if current_user
     render "auth/login"
   end
 
+  # Handles POST /login
   def login
-    p = body_params
+    p = body_params # retrieve submitted form data
     email = p["email"].to_s.strip
     password = p["password"].to_s
 
+    # Basic server-side validation
     if email.empty? || password.empty?
       redirect "/login", {type: "error", message: "Email and password are required."}
       return
     end
 
+    # Fetch the user record from the database by their email
     user = Database.query_one("SELECT * FROM users WHERE email = $1", [email])
 
+    # Check if user exists AND if the provided password matches the hashed password in DB
     unless user && BCrypt::Password.new(user["password"]) == password
+      # We deliberately use a generic error message so we don't leak whether an email exists or not
       redirect "/login", {type: "error", message: "Invalid email or password."}
       return
     end
 
+    # Authentication successful: create a new session
     sid = @session_store.create
     sess = @session_store.get(sid)
-    sess[:user_id] = user["id"].to_i
+    sess[:user_id] = user["id"].to_i # Store the user ID in the server-side session hash
     @session_id = sid
-    set_session_cookie
+
+    # Instruct BaseController to send the session_id back to the browser as a cookie
+    set_session_cookie 
+    
+    # Redirect user into the app
     redirect "/dashboard"
   end
 
-  def register_form
+  # Handles GET /register
     redirect("/dashboard") and return if current_user
     render "auth/register"
   end
 
+  # Handles POST /register
   def register
+    # Prevent Cross-Site Request Forgery attacks for this state-changing action
     require_csrf!
 
     p = body_params
     errors = validate_registration(p)
 
     unless errors.empty?
-      redirect "/register", {type: "error", message: errors.join(" ")}
+      redirect "/register", {type: "error", message: "Validation failed: #{errors.join(' ')}"}
       return
     end
 
+    # Securely hash the password before saving it to the database using bcrypt
     hashed = BCrypt::Password.create(p["password"])
 
     begin
@@ -80,14 +97,19 @@ class AuthController < BaseController
     redirect "/login", {type: "success", message: "Registration successful! Please log in."}
   end
 
+  # Handles GET /logout
   def logout
     if @session
+      # Remove user session data from memory
       @session.delete(:user_id)
       @session.delete(:csrf_token)
     end
+    # The actual cookie removal is handled implicitly or explicitly if `clear_session_cookie` was called.
+    # Currently handled by destroying the server-side session, rendering the client cookie useless.
     redirect "/login", {type: "success", message: "You have been logged out."}
   end
 
+  # Handles GET /dashboard
   def dashboard
     case current_user["role"]
     when "super_admin"

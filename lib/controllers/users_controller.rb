@@ -3,30 +3,39 @@ require_relative "base_controller"
 require_relative "../database"
 
 class UsersController < BaseController
-  PER_PAGE = 10
+  PER_PAGE = 10 # Number of users to show per page
 
+  # Handles GET /users (List all users)
   def index
+    # 1. Determine current page number
     page = (query_params["page"] || 1).to_i
     page = 1 if page < 1
+    
+    # 2. Calculate the "OFFSET" for SQL which denotes how many rows to skip
     offset = (page - 1) * PER_PAGE
 
+    # 3. Figure out how many pages we have in total
     total = Database.query_one("SELECT COUNT(*) AS count FROM users")["count"].to_i
     total_pages = (total.to_f / PER_PAGE).ceil
     total_pages = 1 if total_pages < 1
 
+    # 4. Fetch the data for the current page
     users = Database.query(
       "SELECT id, first_name, last_name, email, phone, dob, gender, address, role, created_at
        FROM users ORDER BY created_at DESC LIMIT $1 OFFSET $2",
       [PER_PAGE, offset]
     )
 
+    # 5. Render the view passing down the dataset and pagination calculations
     render "users/index", users: users, page: page, total_pages: total_pages
   end
 
+  # Handles GET /users/new
   def new
     render "users/form", user: nil, errors: []
   end
 
+  # Handles POST /users
   def create
     require_csrf!
     p = body_params
@@ -58,15 +67,19 @@ class UsersController < BaseController
     redirect "/users", {type: "success", message: "User created successfully."}
   end
 
+  # Handles GET /users/:id/edit
   def edit
     user = Database.query_one("SELECT * FROM users WHERE id = $1", [params["id"]])
     unless user
       redirect "/users", {type: "error", message: "User not found."}
       return
     end
+    
+    # Render the same form template used for "new", but pass the existing user to it
     render "users/form", user: user, errors: []
   end
 
+  # Handles POST /users/:id/update
   def update
     require_csrf!
     p = body_params
@@ -112,6 +125,7 @@ class UsersController < BaseController
     redirect "/users", {type: "success", message: "User updated successfully."}
   end
 
+  # Handles POST /users/:id/delete
   def delete
     require_csrf!
     Database.query("DELETE FROM users WHERE id = $1", [params["id"]])
